@@ -1,0 +1,6 @@
+json
+   {
+     "platform": "python",
+     "app": "elevator-calc",
+     "port": 5000
+   }
