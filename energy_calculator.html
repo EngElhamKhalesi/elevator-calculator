@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <title>تحلیلگر مصرف انرژی آسانسور</title>
+    <style>
+        body { font-family: Tahoma, sans-serif; padding: 20px; line-height: 1.6; }
+        .container { max-width: 800px; margin: auto; border: 1px solid #ccc; padding: 20px; border-radius: 8px; }
+        label { display: block; margin-top: 10px; }
+        input { width: 100%; padding: 8px; box-sizing: border-box; }
+        button { margin-top: 20px; padding: 10px 20px; background-color: #007bff; color: white; border: none; cursor: pointer; }
+        .result { margin-top: 20px; padding: 15px; background: #f8f9fa; border: 1px solid #ddd; }
+    </style>
+</head>
+<body>
+<div class="container">
+    <h2>محاسبه‌گر انرژی آسانسور (بر اساس ISO 25745-2)</h2>
+    <label>توان نامی موتور (kW):</label>
+    <input type="number" id="motorPower" value="5.5">
+    <label>سفرهای روزانه (تعداد سفر):</label>
+    <input type="number" id="tripsPerDay" value="100">
+    <label>مدت زمان آماده‌به‌کار (ساعت در روز):</label>
+    <input type="number" id="standbyHours" value="24">
+    <button onclick="calculateEnergy()">محاسبه رده مصرف انرژی</button>
+
+    <div class="result" id="output"></div>
+</div>
+
+<script>
+    function calculateEnergy() {
+        const P = parseFloat(document.getElementById('motorPower').value);
+        const N = parseFloat(document.getElementById('tripsPerDay').value);
+        const standby = parseFloat(document.getElementById('standbyHours').value);
+        
+        // فرمول ساده‌سازی شده برای محاسبات تخمینی بر اساس متدولوژی استاندارد
+        const energyRunning = P * 0.5 * N; // فرض 0.5 کیلووات ساعت به ازای هر سفر
+        const energyStandby = 0.2 * standby; // فرض 0.2 کیلووات در ساعت مصرف Standby
+        const totalAnnual = (energyRunning + energyStandby) * 365;
+
+        let grade = "C";
+        if(totalAnnual < 1000) grade = "A";
+        else if(totalAnnual < 2000) grade = "B";
+
+        document.getElementById('output').innerHTML = `
+            <h3>نتایج برآورد:</h3>
+            <p>مصرف انرژی سالانه تخمینی: <b>${totalAnnual.toFixed(2)} kWh</b></p>
+            <p>رده انرژی (Classification): <b>${grade}</b></p>
+            <small>توجه: این ابزار تنها جهت تخمین طراحی است و برای تأییدیه رسمی باید با آزمون‌های میدانی طبق استاندارد انجام شود.</small>
+        `;
+    }
+</script>
+</body>
+</html>
