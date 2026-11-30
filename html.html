@@ -1,0 +1,290 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ابزار محاسبات مهندسی آسانسور (EN 81 / استاندارد ملی ۶۳۰۳)</title>
+    <style>
+        :root {
+            --primary: #0f172a;
+            --accent: #2563eb;
+            --bg: #f8fafc;
+            --card-bg: #ffffff;
+            --text: #334155;
+            --border: #cbd5e1;
+            --warning-bg: #fef2f2;
+            --warning-text: #991b1b;
+        }
+        body {
+            font-family: Tahoma, Arial, sans-serif;
+            background-color: var(--bg);
+            color: var(--text);
+            margin: 0;
+            padding: 20px;
+            line-height: 1.6;
+        }
+        .container {
+            max-width: 1000px;
+            margin: 0 auto;
+            background: var(--card-bg);
+            padding: 30px;
+            border-radius: 12px;
+            box-shadow: 0 4px 6px -1px rgb(0 0 0 / 0.1);
+        }
+        h1 { color: var(--primary); text-align: center; margin-bottom: 5px; font-size: 24px; }
+        .disclaimer {
+            background: var(--warning-bg);
+            color: var(--warning-text);
+            padding: 12px;
+            border-radius: 6px;
+            border: 1px solid #fecaca;
+            text-align: center;
+            font-size: 13px;
+            margin-bottom: 25px;
+            font-weight: bold;
+        }
+        .section-title {
+            background: var(--primary);
+            color: white;
+            padding: 8px 15px;
+            border-radius: 4px;
+            margin-top: 25px;
+            margin-bottom: 15px;
+            font-size: 15px;
+        }
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 15px;
+        }
+        .field-group {
+            display: flex;
+            flex-direction: column;
+        }
+        label {
+            font-size: 12px;
+            font-weight: bold;
+            margin-bottom: 5px;
+            color: #475569;
+        }
+        input {
+            padding: 8px 10px;
+            border: 1px solid var(--border);
+            border-radius: 6px;
+            font-size: 14px;
+        }
+        input:focus {
+            outline: none;
+            border-color: var(--accent);
+            box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.1);
+        }
+        .actions {
+            margin-top: 30px;
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+        button {
+            background: var(--accent);
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: bold;
+            transition: background 0.2s;
+        }
+        button:hover { background: #1d4ed8; }
+        button.secondary { background: #475569; }
+        button.secondary:hover { background: #334155; }
+        #results-container {
+            margin-top: 30px;
+            background: #0f172a;
+            color: #e2e8f0;
+            padding: 20px;
+            border-radius: 8px;
+            font-family: monospace;
+            white-space: pre-wrap;
+            font-size: 13px;
+            max-height: 400px;
+            overflow-y: auto;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h1>محاسبات مهندسی و تحلیل طراحی آسانسور</h1>
+    <div class="disclaimer">
+        هشدار مهم: این خروجی انطباق با هیچ استانداردی را تأیید نمی‌کند و نیازمند بررسی نهایی مهندس مسئول است.
+    </div>
+
+    <form id="elevatorForm" onsubmit="event.preventDefault(); runCalculation();">
+        <!-- گروه پروژه -->
+        <div class="section-title">مشخصات پروژه</div>
+        <div class="grid">
+            <div class="field-group"><label>نام پروژه</label><input type="text" id="project_name" value="ساختمان اداری ۶ طبقه"></div>
+            <div class="field-group"><label>موقعیت</label><input type="text" id="location" value="تهران"></div>
+            <div class="field-group"><label>طراح</label><input type="text" id="designer" value="مهندس الهام خالصی"></div>
+            <div class="field-group"><label>منشأ داده</label><input type="text" id="provenance" value="مقادیر استاندارد پیش‌فرض"></div>
+        </div>
+
+        <!-- چاه و کابین -->
+        <div class="section-title">چاه و کابین</div>
+        <div class="grid">
+            <div class="field-group"><label>ظرفیت (kg)</label><input type="number" id="Q_kg" value="750" step="any"></div>
+            <div class="field-group"><label>سرعت (m/s)</label><input type="number" id="v_m_s" value="1.0" step="any"></div>
+            <div class="field-group"><label>عرض چاه (mm)</label><input type="number" id="shaft_width_mm" value="1900" step="any"></div>
+            <div class="field-group"><label>عمق چاه (mm)</label><input type="number" id="shaft_depth_mm" value="2000" step="any"></div>
+            <div class="field-group"><label>عرض کابین (mm)</label><input type="number" id="cabin_width_mm" value="1350" step="any"></div>
+            <div class="field-group"><label>عمق کابین (mm)</label><input type="number" id="cabin_depth_mm" value="1400" step="any"></div>
+            <div class="field-group"><label>چاهک (mm)</label><input type="number" id="pit_mm" value="1500" step="any"></div>
+            <div class="field-group"><label>بالاسری (mm)</label><input type="number" id="overhead_mm" value="4200" step="any"></div>
+            <div class="field-group"><label>جرم کابین (kg)</label><input type="number" id="car_mass_kg" value="900" step="any"></div>
+            <div class="field-group"><label>ضریب بالانس (β)</label><input type="number" id="balance_ratio" value="0.5" step="any"></div>
+            <div class="field-group"><label>جرم وزنه تعادل (kg)</label><input type="number" id="counterweight_mass_kg" value="1025" step="any"></div>
+        </div>
+
+        <!-- محرکه و سیم‌بکسل -->
+        <div class="section-title">محرکه و سیم‌بکسل</div>
+        <div class="grid">
+            <div class="field-group"><label>نسبت تعلیق</label><input type="number" id="suspension_ratio" value="1.0" step="any"></div>
+            <div class="field-group"><label>توان موتور (kW)</label><input type="number" id="motor_rated_kw" value="7.5" step="any"></div>
+            <div class="field-group"><label>قطر فلکه (mm)</label><input type="number" id="sheave_d_mm" value="320" step="any"></div>
+            <div class="field-group"><label>قطر سیم‌بکسل (mm)</label><input type="number" id="rope_d_mm" value="10" step="any"></div>
+            <div class="field-group"><label>تعداد سیم‌بکسل</label><input type="number" id="rope_count" value="4" step="any"></div>
+            <div class="field-group"><label>بار گسیختگی سیم‌بکسل (kN)</label><input type="number" id="rope_mbl_kn" value="50" step="any"></div>
+            <div class="field-group"><label>بازده مکانیکی (η)</label><input type="number" id="efficiency" value="0.85" step="any"></div>
+            <div class="field-group"><label>شتاب (m/s²)</label><input type="number" id="accel_m_s2" value="0.5" step="any"></div>
+            <div class="field-group"><label>ضریب اصطکاک (μ)</label><input type="number" id="mu" value="0.12" step="any"></div>
+            <div class="field-group"><label>زاویه پیچش (degree)</label><input type="number" id="theta_deg" value="180" step="any"></div>
+        </div>
+
+        <!-- ریل -->
+        <div class="section-title">مشخصات ریل راهنما</div>
+        <div class="grid">
+            <div class="field-group"><label>بار ریل (N)</label><input type="number" id="rail_P_N" value="5000" step="any"></div>
+            <div class="field-group"><label>دهانه ریل (m)</label><input type="number" id="rail_span_m" value="2.5" step="any"></div>
+            <div class="field-group"><label>مدول مقطع (cm³)</label><input type="number" id="rail_W_m3" value="27.2" step="any"></div>
+            <div class="field-group"><label>ممان اینرسی (cm⁴)</label><input type="number" id="rail_I_m4" value="121" step="any"></div>
+            <div class="field-group"><label>سطح مقطع (cm²)</label><input type="number" id="rail_A_m2" value="16.9" step="any"></div>
+            <div class="field-group"><label>مدول الاستیسیته (Pa)</label><input type="number" id="rail_E_pa" value="2.1e11" step="any"></div>
+            <div class="field-group"><label>بار محوری ریل (N)</label><input type="number" id="rail_N_N" value="10000" step="any"></div>
+            <div class="field-group"><label>ضریب طول مؤثر (K)</label><input type="number" id="rail_K" value="1.0" step="any"></div>
+        </div>
+
+        <!-- ضربه‌گیر و گاورنر -->
+        <div class="section-title">ضربه‌گیر و گاورنر</div>
+        <div class="grid">
+            <div class="field-group"><label>جرم ضربه‌گیر (kg)</label><input type="number" id="buffer_mass_kg" value="750" step="any"></div>
+            <div class="field-group"><label>سرعت برخورد ضربه‌گیر (m/s)</label><input type="number" id="buffer_impact_m_s" value="1.15" step="any"></div>
+            <div class="field-group"><label>کورس ضربه‌گیر (m)</label><input type="number" id="buffer_stroke_m" value="0.15" step="any"></div>
+            <div class="field-group"><label>سرعت گاورنر (m/s)</label><input type="number" id="governor_speed_m_s" value="1.25" step="any"></div>
+        </div>
+
+        <div class="actions">
+            <button type="button" onclick="runCalculation()">اجرای محاسبات مهندسی</button>
+            <button type="button" class="secondary" onclick="exportCSV()">دانلود خروجی CSV</button>
+        </div>
+    </form>
+
+    <div id="results-container">نتایج محاسبات پس از کلیک روی دکمه در این بخش نمایش داده خواهد شد...</div>
+</div>
+
+<script>
+function getVal(id) {
+    return parseFloat(document.getElementById(id).value) || 0;
+}
+function getStr(id) {
+    return document.getElementById(id).value;
+}
+
+let lastResults = null;
+
+function runCalculation() {
+    const inp = {
+        project_name: getStr('project_name'),
+        location: getStr('location'),
+        designer: getStr('designer'),
+        provenance: getStr('provenance'),
+        Q_kg: getVal('Q_kg'),
+        v_m_s: getVal('v_m_s'),
+        shaft_width_mm: getVal('shaft_width_mm'),
+        shaft_depth_mm: getVal('shaft_depth_mm'),
+        cabin_width_mm: getVal('cabin_width_mm'),
+        cabin_depth_mm: getVal('cabin_depth_mm'),
+        pit_mm: getVal('pit_mm'),
+        overhead_mm: getVal('overhead_mm'),
+        car_mass_kg: getVal('car_mass_kg'),
+        balance_ratio: getVal('balance_ratio'),
+        counterweight_mass_kg: getVal('counterweight_mass_kg'),
+        suspension_ratio: getVal('suspension_ratio'),
+        motor_rated_kw: getVal('motor_rated_kw'),
+        sheave_d_mm: getVal('sheave_d_mm'),
+        rope_d_mm: getVal('rope_d_mm'),
+        rope_count: getVal('rope_count'),
+        rope_mbl_kn: getVal('rope_mbl_kn'),
+        efficiency: getVal('efficiency'),
+        accel_m_s2: getVal('accel_m_s2'),
+        mu: getVal('mu'),
+        theta_deg: getVal('theta_deg'),
+        rail_P_N: getVal('rail_P_N'),
+        rail_span_m: getVal('rail_span_m'),
+        rail_W_m3: getVal('rail_W_m3'),
+        rail_I_m4: getVal('rail_I_m4'),
+        rail_A_m2: getVal('rail_A_m2'),
+        rail_E_pa: getVal('rail_E_pa'),
+        rail_N_N: getVal('rail_N_N'),
+        rail_K: getVal('rail_K'),
+        buffer_mass_kg: getVal('buffer_mass_kg'),
+        buffer_impact_m_s: getVal('buffer_impact_m_s'),
+        buffer_stroke_m: getVal('buffer_stroke_m'),
+        governor_speed_m_s: getVal('governor_speed_m_s'),
+        g_m_s2: 9.81
+    };
+
+    let results = [];
+    let flags = [];
+    let warnings = [
+        "انطباق با هیچ استانداردی را تأیید نمی‌کند.",
+        "بارگذاری واقعی، تنش‌های دینامیک، شیار فلکه و جزئیات اتصال باید توسط مهندس طراح بررسی شود.",
+        "ریل‌ها بر اساس بار ساده‌شده بررسی شده‌اند.",
+        "محاسبه کاپستان (کشش) ایده‌آل‌سازی شده است.",
+        "فاکتور ایمنی سیم‌بکسل صرفاً استاتیک است و حد آیین‌نامه‌ای ندارد."
+    ];
+
+    // اعتبارسنجی ساده
+    if (inp.Q_kg <= 0 || inp.v_m_s <= 0 || inp.rope_count <= 0 || inp.rope_d_mm <= 0 || inp.sheave_d_mm <= 0) {
+        alert("مقادیر ظرفیت، سرعت و پارامترهای بکسل باید بزرگتر از صفر باشند.");
+        return;
+    }
+
+    const g = inp.g_m_s2;
+    
+    // محاسبات کابین و وزنه
+    results.push({key: 'capacity_people_assumed', label: 'ظرفیت اسمی نفر', value: inp.Q_kg / 75, unit: 'نفر', formula: 'Q/75'});
+    results.push({key: 'clearance_width', label: 'فضای آزاد عرضی چاه', value: inp.shaft_width_mm - inp.cabin_width_mm, unit: 'mm', formula: 'shaft_w - cabin_w'});
+    results.push({key: 'clearance_depth', label: 'فضای آزاد عمقی چاه', value: inp.shaft_depth_mm - inp.cabin_depth_mm, unit: 'mm', formula: 'shaft_d - cabin_d'});
+
+    const expected_cw = inp.car_mass_kg + inp.balance_rating * inp.Q_kg; // fixed via balance_ratio
+    const cw_calc = inp.car_mass_kg + inp.balance_ratio * inp.Q_kg;
+    results.push({key: 'counterweight_from_beta', label: 'جرم وزنه تعادل پیشنهادی', value: cw_calc, unit: 'kg', formula: 'mcar + beta*Q'});
+    
+    if (Math.abs(inp.counterweight_mass_kg - cw_calc) > 1.0) {
+        flags.push('جرم وزنه تعادل با مقدار استاندارد بر اساس ضریب بالانس متفاوت است.');
+    }
+
+    // کشش و نیروها
+    let max_torque = 0, max_power = 0, max_ratio = 1.0;
+    if (inp.accel_m_s2 >= g) {
+        flags.push('شتاب مساوی یا بیشتر از شتاب گرانش است؛ محاسبه کشش حذف شد.');
+    } else {
+        const q_vals = [0, inp.Q_kg];
+        const a_vals = [-inp.accel_m_s2, 0, inp.accel_m_s2];
+        for (let q of q_vals) {
+            for (let a of a_vals) {
+                const t_car = (inp.car_mass_kg + q) * (g + a);
+                const t_cw = inp.counterweight_mass_kg * (g - a);
+                const ratio = t_car > t_cw ? t_car 
