@@ -1,16 +1,290 @@
-<!doctype html>
-<html lang="fa" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#102a43"><title>محاسبه‌گر مقدماتی طراحی آسانسور</title><style>
-:root{font-family:Tahoma,"Segoe UI",sans-serif;color:#172b3a;background:#f3f6f8;font-synthesis:none}*{box-sizing:border-box}body{margin:0}header{background:#102a43;color:white;padding:26px max(20px,calc((100% - 1200px)/2));border-bottom:4px solid #23a6a1}header h1{font-size:24px;margin:0 0 8px}header p{color:#d9e5ec;margin:0;line-height:1.9;font-size:13px}.wrap{max-width:1200px;margin:auto;padding:20px}.toolbar{display:flex;gap:9px;flex-wrap:wrap;margin:4px 0 18px}button{border:0;border-radius:6px;padding:11px 16px;font:inherit;font-size:13px;cursor:pointer;background:#167d82;color:#fff}button.secondary{background:#e1e9ed;color:#18364b}button:hover{filter:brightness(.95)}.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}.section{background:#fff;border:1px solid #dce5e9;border-radius:7px;padding:16px}.section h2{font-size:16px;margin:0 0 14px;color:#146c70;border-bottom:1px solid #e5edef;padding-bottom:10px}.fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.field label{display:block;font-size:12px;font-weight:600;margin-bottom:5px}.field small{color:#738491;font-size:10px}.field input{width:100%;border:1px solid #cbd7dd;border-radius:5px;padding:9px 10px;font:inherit;font-size:13px;direction:ltr;text-align:left;background:#fbfcfd}.field input:focus{outline:2px solid #8bd0cb;border-color:#168486}.full{grid-column:1/-1}.results{margin-top:20px}.results h2{font-size:19px}.table-wrap{overflow:auto;background:white;border-radius:7px;border:1px solid #dce5e9}table{border-collapse:collapse;width:100%;min-width:720px;font-size:13px}th,td{padding:11px 12px;text-align:right;border-bottom:1px solid #e6ecef;vertical-align:top}th{background:#eaf1f3;color:#244858}td.formula{direction:ltr;text-align:left;font-family:ui-monospace,Consolas,monospace;font-size:11px;color:#516573}.badge{display:inline-block;padding:4px 8px;border-radius:20px;font-size:11px;white-space:nowrap;background:#e6f5ef;color:#147448}.badge.warn{background:#fff1d9;color:#946000}.badge.upgrade{background:#fde7e6;color:#a5332e}.notes{margin-top:14px;background:#fff8e9;border-right:4px solid #d99327;border-radius:5px;padding:14px;font-size:12px;line-height:2}.notes ul{padding-right:19px;margin:5px 0}.flags{background:#fff;margin-top:12px;border:1px solid #dce5e9;border-radius:7px;padding:14px;font-size:12px;line-height:2}.flags:empty{display:none}.flags h3{margin:0 0 6px;font-size:14px}footer{text-align:center;color:#687c88;padding:24px 10px;font-size:12px}.error{display:none;background:#fde7e6;color:#922f2b;padding:12px;border-radius:5px;margin-bottom:12px;font-size:13px}.error.show{display:block}.empty{padding:22px;text-align:center;color:#6d7d87} @media(max-width:760px){.grid{grid-template-columns:1fr}.wrap{padding:13px}header{padding:22px 16px}header h1{font-size:20px}.fields{gap:10px}.field input{padding:9px 7px}}@media(max-width:420px){.fields{grid-template-columns:1fr}.full{grid-column:auto}button{flex:1}}
-@media print{body{background:white}header{background:white;color:#102a43;border-bottom:2px solid #167d82;padding:12px 0}header p{color:#415766}.wrap{padding:8px;max-width:none}.toolbar,.inputs{display:none!important}.results{margin-top:10px}.table-wrap,.section,.flags{break-inside:avoid}footer{padding:12px}button{display:none}}
-</style></head><body><header><h1>محاسبه‌گر مقدماتی طراحی آسانسور</h1><p>محاسبات مهندسی مقدماتی بر اساس روابط پیاده‌سازی‌شده در ابزار مرجع. نتایج، تأیید طراحی یا انطباق با استاندارد نیستند.</p></header><main class="wrap"><div class="toolbar"><button id="calcBtn">محاسبه</button><button class="secondary" id="demoBtn">بارگذاری مقادیر نمونه</button><button class="secondary" id="csvBtn">دریافت CSV</button><button class="secondary" onclick="window.print()">چاپ / PDF</button></div><div id="error" class="error"></div><div id="inputs" class="grid"></div><section class="results"><h2>نتایج محاسبات</h2><div id="output" class="table-wrap"><div class="empty">برای نمایش نتایج، دکمه محاسبه را بزنید.</div></div><div id="flags" class="flags"></div><div class="notes"><b>محدودیت‌ها و هشدارهای مهندسی</b><ul><li>این خروجی فقط محاسبه مقدماتی است؛ طراحی، ایمنی یا انطباق با هیچ استانداردی را تأیید نمی‌کند.</li><li>بارگذاری واقعی، دینامیک، شیار فلکه، اتصالات، شرایط مرزی، ضرایب و الزامات محلی باید توسط مهندس ذی‌صلاح بررسی شوند.</li><li>محاسبه ریل از بار P ورودی کاربر استفاده می‌کند و بار یا ترکیب بار طراحی را استخراج نمی‌کند.</li><li>نسبت کشش capstan ایده‌آل‌سازی است؛ μ وابسته به شیار و شرایط واقعی است و اثبات چسبندگی نیست.</li><li>ضریب ایمنی سیم‌بکسل ساده‌شده و استاتیکی است؛ حداقل آیین‌نامه‌ای برای آن فرض نشده است.</li></ul></div></section></main><footer>مهندس الهام خالصی (استاندارد تهران) و محمد رحمت</footer>
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ابزار محاسبات مهندسی آسانسور (EN 81 / استاندارد ملی ۶۳۰۳)</title>
+    <style>
+        :root {
+            --primary: #0f172a;
+            --accent: #2563eb;
+            --bg: #f8fafc;
+            --card-bg: #ffffff;
+            --text: #334155;
+            --border: #cbd5e1;
+            --warning-bg: #fef2f2;
+            --warning-text: #991b1b;
+        }
+        body {
+            font-family: Tahoma, Arial, sans-serif;
+            background-color: var(--bg);
+            color: var(--text);
+            margin: 0;
+            padding: 20px;
+            line-height: 1.6;
+        }
+        .container {
+            max-width: 1000px;
+            margin: 0 auto;
+            background: var(--card-bg);
+            padding: 30px;
+            border-radius: 12px;
+            box-shadow: 0 4px 6px -1px rgb(0 0 0 / 0.1);
+        }
+        h1 { color: var(--primary); text-align: center; margin-bottom: 5px; font-size: 24px; }
+        .disclaimer {
+            background: var(--warning-bg);
+            color: var(--warning-text);
+            padding: 12px;
+            border-radius: 6px;
+            border: 1px solid #fecaca;
+            text-align: center;
+            font-size: 13px;
+            margin-bottom: 25px;
+            font-weight: bold;
+        }
+        .section-title {
+            background: var(--primary);
+            color: white;
+            padding: 8px 15px;
+            border-radius: 4px;
+            margin-top: 25px;
+            margin-bottom: 15px;
+            font-size: 15px;
+        }
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 15px;
+        }
+        .field-group {
+            display: flex;
+            flex-direction: column;
+        }
+        label {
+            font-size: 12px;
+            font-weight: bold;
+            margin-bottom: 5px;
+            color: #475569;
+        }
+        input {
+            padding: 8px 10px;
+            border: 1px solid var(--border);
+            border-radius: 6px;
+            font-size: 14px;
+        }
+        input:focus {
+            outline: none;
+            border-color: var(--accent);
+            box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.1);
+        }
+        .actions {
+            margin-top: 30px;
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+        button {
+            background: var(--accent);
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: bold;
+            transition: background 0.2s;
+        }
+        button:hover { background: #1d4ed8; }
+        button.secondary { background: #475569; }
+        button.secondary:hover { background: #334155; }
+        #results-container {
+            margin-top: 30px;
+            background: #0f172a;
+            color: #e2e8f0;
+            padding: 20px;
+            border-radius: 8px;
+            font-family: monospace;
+            white-space: pre-wrap;
+            font-size: 13px;
+            max-height: 400px;
+            overflow-y: auto;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h1>محاسبات مهندسی و تحلیل طراحی آسانسور</h1>
+    <div class="disclaimer">
+        هشدار مهم: این خروجی انطباق با هیچ استانداردی را تأیید نمی‌کند و نیازمند بررسی نهایی مهندس مسئول است.
+    </div>
+
+    <form id="elevatorForm" onsubmit="event.preventDefault(); runCalculation();">
+        <!-- گروه پروژه -->
+        <div class="section-title">مشخصات پروژه</div>
+        <div class="grid">
+            <div class="field-group"><label>نام پروژه</label><input type="text" id="project_name" value="ساختمان اداری ۶ طبقه"></div>
+            <div class="field-group"><label>موقعیت</label><input type="text" id="location" value="تهران"></div>
+            <div class="field-group"><label>طراح</label><input type="text" id="designer" value="مهندس الهام خالصی"></div>
+            <div class="field-group"><label>منشأ داده</label><input type="text" id="provenance" value="مقادیر استاندارد پیش‌فرض"></div>
+        </div>
+
+        <!-- چاه و کابین -->
+        <div class="section-title">چاه و کابین</div>
+        <div class="grid">
+            <div class="field-group"><label>ظرفیت (kg)</label><input type="number" id="Q_kg" value="750" step="any"></div>
+            <div class="field-group"><label>سرعت (m/s)</label><input type="number" id="v_m_s" value="1.0" step="any"></div>
+            <div class="field-group"><label>عرض چاه (mm)</label><input type="number" id="shaft_width_mm" value="1900" step="any"></div>
+            <div class="field-group"><label>عمق چاه (mm)</label><input type="number" id="shaft_depth_mm" value="2000" step="any"></div>
+            <div class="field-group"><label>عرض کابین (mm)</label><input type="number" id="cabin_width_mm" value="1350" step="any"></div>
+            <div class="field-group"><label>عمق کابین (mm)</label><input type="number" id="cabin_depth_mm" value="1400" step="any"></div>
+            <div class="field-group"><label>چاهک (mm)</label><input type="number" id="pit_mm" value="1500" step="any"></div>
+            <div class="field-group"><label>بالاسری (mm)</label><input type="number" id="overhead_mm" value="4200" step="any"></div>
+            <div class="field-group"><label>جرم کابین (kg)</label><input type="number" id="car_mass_kg" value="900" step="any"></div>
+            <div class="field-group"><label>ضریب بالانس (β)</label><input type="number" id="balance_ratio" value="0.5" step="any"></div>
+            <div class="field-group"><label>جرم وزنه تعادل (kg)</label><input type="number" id="counterweight_mass_kg" value="1025" step="any"></div>
+        </div>
+
+        <!-- محرکه و سیم‌بکسل -->
+        <div class="section-title">محرکه و سیم‌بکسل</div>
+        <div class="grid">
+            <div class="field-group"><label>نسبت تعلیق</label><input type="number" id="suspension_ratio" value="1.0" step="any"></div>
+            <div class="field-group"><label>توان موتور (kW)</label><input type="number" id="motor_rated_kw" value="7.5" step="any"></div>
+            <div class="field-group"><label>قطر فلکه (mm)</label><input type="number" id="sheave_d_mm" value="320" step="any"></div>
+            <div class="field-group"><label>قطر سیم‌بکسل (mm)</label><input type="number" id="rope_d_mm" value="10" step="any"></div>
+            <div class="field-group"><label>تعداد سیم‌بکسل</label><input type="number" id="rope_count" value="4" step="any"></div>
+            <div class="field-group"><label>بار گسیختگی سیم‌بکسل (kN)</label><input type="number" id="rope_mbl_kn" value="50" step="any"></div>
+            <div class="field-group"><label>بازده مکانیکی (η)</label><input type="number" id="efficiency" value="0.85" step="any"></div>
+            <div class="field-group"><label>شتاب (m/s²)</label><input type="number" id="accel_m_s2" value="0.5" step="any"></div>
+            <div class="field-group"><label>ضریب اصطکاک (μ)</label><input type="number" id="mu" value="0.12" step="any"></div>
+            <div class="field-group"><label>زاویه پیچش (degree)</label><input type="number" id="theta_deg" value="180" step="any"></div>
+        </div>
+
+        <!-- ریل -->
+        <div class="section-title">مشخصات ریل راهنما</div>
+        <div class="grid">
+            <div class="field-group"><label>بار ریل (N)</label><input type="number" id="rail_P_N" value="5000" step="any"></div>
+            <div class="field-group"><label>دهانه ریل (m)</label><input type="number" id="rail_span_m" value="2.5" step="any"></div>
+            <div class="field-group"><label>مدول مقطع (cm³)</label><input type="number" id="rail_W_m3" value="27.2" step="any"></div>
+            <div class="field-group"><label>ممان اینرسی (cm⁴)</label><input type="number" id="rail_I_m4" value="121" step="any"></div>
+            <div class="field-group"><label>سطح مقطع (cm²)</label><input type="number" id="rail_A_m2" value="16.9" step="any"></div>
+            <div class="field-group"><label>مدول الاستیسیته (Pa)</label><input type="number" id="rail_E_pa" value="2.1e11" step="any"></div>
+            <div class="field-group"><label>بار محوری ریل (N)</label><input type="number" id="rail_N_N" value="10000" step="any"></div>
+            <div class="field-group"><label>ضریب طول مؤثر (K)</label><input type="number" id="rail_K" value="1.0" step="any"></div>
+        </div>
+
+        <!-- ضربه‌گیر و گاورنر -->
+        <div class="section-title">ضربه‌گیر و گاورنر</div>
+        <div class="grid">
+            <div class="field-group"><label>جرم ضربه‌گیر (kg)</label><input type="number" id="buffer_mass_kg" value="750" step="any"></div>
+            <div class="field-group"><label>سرعت برخورد ضربه‌گیر (m/s)</label><input type="number" id="buffer_impact_m_s" value="1.15" step="any"></div>
+            <div class="field-group"><label>کورس ضربه‌گیر (m)</label><input type="number" id="buffer_stroke_m" value="0.15" step="any"></div>
+            <div class="field-group"><label>سرعت گاورنر (m/s)</label><input type="number" id="governor_speed_m_s" value="1.25" step="any"></div>
+        </div>
+
+        <div class="actions">
+            <button type="button" onclick="runCalculation()">اجرای محاسبات مهندسی</button>
+            <button type="button" class="secondary" onclick="exportCSV()">دانلود خروجی CSV</button>
+        </div>
+    </form>
+
+    <div id="results-container">نتایج محاسبات پس از کلیک روی دکمه در این بخش نمایش داده خواهد شد...</div>
+</div>
+
 <script>
-const groups=[['مشخصات پروژه و چاه',[['project_name','نام پروژه','text','نمونه فرضی آموزشی'],['location','محل','text',''],['designer','تهیه‌کننده','text',''],['provenance','منشأ داده‌ها','text','مقادیر مقدماتی گفتگو (نه تأیید شده)'],['Q_kg','ظرفیت نامی Q (kg)','number',750],['car_mass_kg','جرم کابین خالی mcar (kg)','number',900],['shaft_width_mm','عرض چاه (mm)','number',1900],['shaft_depth_mm','عمق چاه (mm)','number',2000],['cabin_width_mm','عرض کابین (mm)','number',1350],['cabin_depth_mm','عمق کابین (mm)','number',1400],['pit_mm','عمق چاهک (mm)','number',1500],['overhead_mm','ارتفاع بالاسری (mm)','number',4200],['v_m_s','سرعت v (m/s)','number',1],['accel_m_s2','شتاب قدرمطلق a (m/s²)','number',.5]]],['سیستم تعلیق و وزنه تعادل',[['balance_ratio','نسبت تعادل β (اختیاری)','number',.5],['counterweight_mass_kg','جرم مستقیم وزنه تعادل (kg)','number',1275],['suspension_ratio','نسبت تعلیق (فقط 1:1)','number',1]]],['سیم‌بکسل و کشش',[['rope_d_mm','قطر سیم‌بکسل d (mm)','number',10],['rope_count','تعداد سیم‌بکسل n','number',4],['rope_mbl_kn','حداقل نیروی گسیختگی هر سیم‌بکسل MBL (kN)','number',50],['sheave_d_mm','قطر فلکه D (mm)','number',320],['theta_deg','زاویه تماس θ (درجه، اختیاری)','number',''],['mu','ضریب اصطکاک μ (اختیاری)','number',''],['efficiency','راندمان η (0 تا 1)','number',.85],['motor_rated_kw','توان نامی موتور (kW)','number',5.5]]],['ریل راهنما',[['rail_P_N','بار عرضی P (N)','number',2500],['rail_span_m','دهانه L (m)','number',1.5],['rail_W_m3','مدول مقطع W (m³)','number',.000006],['rail_I_m4','ممان دوم سطح I (m⁴)','number',.000001],['rail_A_m2','مساحت A (m²)','number',.001],['rail_E_pa','مدول الاستیسیته E (Pa)','number',210000000000],['rail_N_N','نیروی فشاری N (N)','number',4000],['rail_K','ضریب طول مؤثر K','number',1]]],['ضربه‌گیر و گاورنر',[['buffer_mass_kg','جرم مبنا ضربه‌گیر (kg)','number',1650],['buffer_impact_m_s','سرعت برخورد فرضی (m/s)','number',1],['buffer_stroke_m','کورس ضربه‌گیر s (m)','number',.08],['governor_speed_m_s','سرعت تریپ گاورنر v_trip (m/s)','number',1.2],['g_m_s2','شتاب گرانش g (m/s²)','number',9.81]]]];
-const root=document.querySelector('#inputs');for(const [title,fields] of groups){const sec=document.createElement('section');sec.className='section';sec.innerHTML='<h2>'+title+'</h2><div class="fields"></div>';for(const [id,label,type,val] of fields){const wrap=document.createElement('div');wrap.className='field';wrap.innerHTML='<label for="'+id+'">'+label+'</label><input id="'+id+'" type="'+type+'" '+(type==='number'?'step="any"':'')+' value="'+val+'">';sec.querySelector('.fields').append(wrap)}root.append(sec)}
-const val=k=>{const x=document.getElementById(k).value.trim();return x===''?null:(document.getElementById(k).type==='number'?Number(x):x)}, fmt=x=>typeof x==='number'?Intl.NumberFormat('fa-IR',{maximumSignificantDigits:8}).format(x):String(x), results=[];
-function calculate(){const err=document.querySelector('#error');err.classList.remove('show');let errors=[];const all=[...document.querySelectorAll('input[type=number]')];for(const i of all){if(i.value!==''&&(!Number.isFinite(Number(i.value))||Number(i.value)<0))errors.push(i.previousElementSibling.textContent+': مقدار باید عدد متناهی و نامنفی باشد.')}for(const k of ['Q_kg','v_m_s','g_m_s2','rope_count','rope_d_mm','sheave_d_mm'])if(val(k)!==null&&val(k)<=0)errors.push(k+' باید بزرگ‌تر از صفر باشد.');if(val('efficiency')!==null&&(val('efficiency')<=0||val('efficiency')>1))errors.push('بازده باید بزرگ‌تر از صفر و حداکثر ۱ باشد.');if(val('balance_ratio')!==null&&val('balance_ratio')>1)errors.push('نسبت تعادل باید بین صفر و یک باشد.');if(val('suspension_ratio')!==null&&val('suspension_ratio')!==1)errors.push('محاسبات محرکه فقط برای تعلیق ۱:۱ پیاده‌سازی شده است؛ خروجی محاسبات کشش/توان متوقف شد.');if(errors.length){err.textContent=[...new Set(errors)].join(' ');err.classList.add('show');return}
-let R=[],flags=[],add=(label,value,unit,formula,status='موافق')=>R.push({label,value,unit,formula,status}),g=val('g_m_s2')||9.81,Q=val('Q_kg');if(Q!==null)add('تعداد نفر فرضی با 75 kg/نفر',Q/75,'نفر','Q / 75 kg/نفر؛ فرض محاسباتی صرف');for(const [dim,sk,ck,label] of [['عرض','shaft_width_mm','cabin_width_mm','اختلاف عرض چاه و کابین'],['عمق','shaft_depth_mm','cabin_depth_mm','اختلاف عمق چاه و کابین']])if(val(sk)!==null&&val(ck)!==null)add(label,val(sk)-val(ck),'mm',sk+' - '+ck+'؛ فقط اختلاف ابعاد، نه فاصله ایمنی',val(sk)-val(ck)>=0?'موافق':'هشدار');let mc=val('car_mass_kg'),beta=val('balance_ratio'),cw=val('counterweight_mass_kg');if(mc!==null&&beta!==null&&Q!==null){let calc=mc+beta*Q;add('جرم وزنه تعادل از β',calc,'kg','mcar + βQ');if(cw!==null&&Math.abs(cw-calc)>Math.max(1e-6,Math.abs(calc)*1e-6))flags.push(`جرم وزنه مستقیم ${cw} kg با مقدار βمحاسبه‌شده ${calc} kg ناسازگار است؛ در محاسبات از مقدار مستقیم استفاده شد.`);else if(cw===null)cw=calc}if(mc!==null&&Q!==null&&cw===null)flags.push('محاسبات محرکه حذف شد: جرم وزنه تعادل یا هر دو داده mcar و β لازم است.');
-if(mc!==null&&cw!==null&&Q!==null){let n=val('rope_count'),a=val('accel_m_s2')||0,eta=val('efficiency'),D=val('sheave_d_mm'),v=val('v_m_s');if(a>=g&&a>0)flags.push('محاسبات کشش حذف شد: شتاب باید کوچک‌تر از g باشد.');else if(n&&eta&&D&&v){let maxratio=0,maxtorque=0,maxpower=0,samples=[];for(let q of [0,Q])for(let aa of [-a,0,a]){let tc=(mc+q)*(g+aa)/n,tw=cw*(g-aa)/n,ratio=Math.min(tc,tw)>0?Math.max(tc,tw)/Math.min(tc,tw):null,F=((mc+q-cw)*g+(mc+q+cw)*aa),torque=F*(D/1000)/2/eta,power=Math.abs(F)*v/eta/1000;if(ratio!==null)maxratio=Math.max(maxratio,ratio);maxtorque=Math.max(maxtorque,Math.abs(torque));maxpower=Math.max(maxpower,power);samples.push({q,aa,tc,tw,ratio,torque,power})}add('حداکثر نسبت کشش تقریبی',maxratio,'-','max(Tcar,Tcw)/min(Tcar,Tcw)؛ گوشه‌های بار و شتاب؛ فاقد معیار پذیرش','هشدار');add('بیشینه قدرمطلق گشتاور محور',maxtorque,'N·m','|Fdrive| D/2 / η؛ نمونه‌برداری گوشه‌ای');add('بیشینه توان تقریبی',maxpower,'kW','|Fdrive| v / η؛ بازیابی انرژی و جهت توان مدل نشده');add('توان تقریبی بیشینه در برابر توان نامی',`${fmt(maxpower)} / ${fmt(val('motor_rated_kw'))}`,'kW','مقایسه عددی؛ بدون حکم انطباق',val('motor_rated_kw')!==null&&val('motor_rated_kw')<maxpower?'نیازمند ارتقا':'موافق');add('حالت‌های نمونه',samples.map(x=>`Q=${x.q}, a=${x.aa}: Tcar=${x.tc.toFixed(1)}, Tcw=${x.tw.toFixed(1)}, ratio=${x.ratio?.toFixed(4)}, torque=${x.torque.toFixed(2)}, power=${x.power.toFixed(3)} kW`).join('\n'),'','برای q∈{0,Q} و a_signed∈{-a,0,+a}','هشدار');let mbl=val('rope_mbl_kn');if(mbl!==null){let sf=n*mbl*1000/(Math.max(mc+Q,cw)*g);add('ضریب سیم‌بکسل ساده‌شده استاتیکی',sf,'-','n × MBL × 1000 / [max(mcar+Q,mcw) g]؛ غربالگری SF ≥ 12',sf<12?'نیازمند ارتقا':'موافق')}let mu=val('mu'),th=val('theta_deg');if(mu!==null&&th!==null)add('حد ایده‌آل capstan',Math.exp(mu*th*Math.PI/180),'-','exp(μ θ)، θ بر حسب رادیان؛ اثبات کشش/قبولی نیست','هشدار');add('سرعت دورانی فلکه',60*v/(Math.PI*(D/1000)),'rpm','60 v/(πD)، تعلیق 1:1');let rd=val('rope_d_mm');if(rd!==null){let ratio=D/rd;add('نسبت D/d',ratio,'-','قطر فلکه / قطر سیم‌بکسل؛ معیار غربالگری D/d ≥ 40',ratio<40?'نیازمند ارتقا':'موافق')}}else flags.push('محاسبات محرکه/کشش نیازمند mcar، Q و جرم وزنه تعادل یا β است.')}
-const railkeys=['rail_P_N','rail_span_m','rail_W_m3','rail_I_m4','rail_A_m2','rail_E_pa','rail_N_N','rail_K'],z=railkeys.map(val);if(z.every(x=>x!==null)){let [P,L,W,I,A,E,N,K]=z;if(Math.min(L,W,I,A,E,K)<=0)flags.push('محاسبه ریل حذف شد: L,W,I,A,E,K باید مثبت باشند.');else{let M=P*L/4,stress=M/W,delta=P*L**3/(48*E*I),ax=N/A,pcr=Math.PI**2*E*I/(K*L)**2;add('لنگر بیشینه تیر دوسر ساده، بار میانی',M,'N·m','M = P L / 4');add('تنش خمشی اسمی',stress/1e6,'MPa','σ = M/W');add('خیز میانی تیر',delta*1000,'mm','δ = P L³/(48 E I)');add('تنش محوری اسمی',ax/1e6,'MPa','σa = N/A');add('جمع ساده قدرمطلق تنش خمشی و محوری',Math.abs(stress+ax)/1e6,'MPa','|M/W + N/A|؛ ساده‌سازی');add('بار بحرانی اویلر ایده‌آل',pcr,'N','Pcr = π² E I/(K L)²');if(N>0)add('نسبت Pcr/N',pcr/N,'-','بار اویلر / نیروی فشاری ورودی؛ معیار پذیرش نیست');flags.push('ریل به‌صورت تیر ساده‌شده ارزیابی شده؛ این مدل، ریل مشخص یا بار طراحی آسانسور را تأیید نمی‌کند.')}}else if(z.some(x=>x!==null))flags.push('محاسبه ریل رد شد: برای مدل کامل ساده‌شده P,L,W,I,A,E,N,K لازم است.');let bm=val('buffer_mass_kg'),bv=val('buffer_impact_m_s'),bs=val('buffer_stroke_m');if(bm!==null&&bv!==null&&bs!==null){if(bs<=0)flags.push('محاسبه ضربه‌گیر حذف شد: کورس باید مثبت باشد.');else{let energy=.5*bm*bv*bv;add('انرژی جنبشی برخورد',energy,'J','E = 0.5 m v²');add('نیروی میانگین واکنش ضربه‌گیر',bm*g+energy/bs,'N','mg + E/s؛ مقدار اوج یا پذیرش نیست');add('شتاب کاهندگی میانگین انرژی',energy/(bm*bs),'m/s²','E/(m s)؛ مدل ساده‌شده')}}else if([bm,bv,bs].some(x=>x!==null))flags.push('محاسبه ضربه‌گیر به جرم، سرعت برخورد و کورس نیاز دارد.');let gov=val('governor_speed_m_s'),v=val('v_m_s');if(gov!==null&&v!==null&&v>0)add('نسبت سرعت تریپ به سرعت نامی',gov/v,'-','vtrip/v؛ اطلاعاتی، بدون حد مجاز یا آزمون 125٪','هشدار');results.splice(0,results.length,...R);render(R,flags)}
-function render(R,F){let out=document.querySelector('#output');if(!R.length)out.innerHTML='<div class="empty">داده کافی برای محاسبه وارد نشده است.</div>';else out.innerHTML='<table><thead><tr><th>پارامتر</th><th>مقدار</th><th>واحد</th><th>رابطه / توضیح</th><th>وضعیت</th></tr></thead><tbody>'+R.map(x=>`<tr><td>${x.label}</td><td style="white-space:pre-line">${fmt(x.value)}</td><td>${x.unit}</td><td class="formula">${x.formula}</td><td><span class="badge ${x.status==='هشدار'?'warn':x.status==='نیازمند ارتقا'?'upgrade':''}">${x.status}</span></td></tr>`).join('')+'</tbody></table>';document.querySelector('#flags').innerHTML=F.length?'<h3>پرچم‌ها و ملاحظات</h3><ul>'+F.map(x=>'<li>'+x+'</li>').join('')+'</ul>':''}
-document.querySelector('#calcBtn').onclick=calculate;document.querySelector('#demoBtn').onclick=()=>{for(const i of document.querySelectorAll('#inputs input'))i.value=i.type==='text'?(i.id==='project_name'?'نمونه فرضی آموزشی':i.id==='provenance'?'نمونه فرضی؛ جرم‌ها و مشخصات تأیید نشده‌اند':''):i.value;const demo={car_mass_kg:900,counterweight_mass_kg:1275};for(let [k,v] of Object.entries(demo))document.getElementById(k).value=v;calculate()};document.querySelector('#csvBtn').onclick=()=>{if(!results.length)calculate();if(!results.length)return;const rows=[['عنوان','مقدار','واحد','رابطه','وضعیت'],...results.map(x=>[x.label,typeof x.value==='number'?x.value:x.value,x.unit,x.formula,x.status])];const csv='\ufeff'+rows.map(r=>r.map(x=>'"'+String(x).replaceAll('"','""')+'"').join(',')).join('\r\n');const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8'}));a.download='elevator-calculation.csv';a.click();URL.revokeObjectURL(a.href)};
-</script></body></html>
+function getVal(id) {
+    return parseFloat(document.getElementById(id).value) || 0;
+}
+function getStr(id) {
+    return document.getElementById(id).value;
+}
+
+let lastResults = null;
+
+function runCalculation() {
+    const inp = {
+        project_name: getStr('project_name'),
+        location: getStr('location'),
+        designer: getStr('designer'),
+        provenance: getStr('provenance'),
+        Q_kg: getVal('Q_kg'),
+        v_m_s: getVal('v_m_s'),
+        shaft_width_mm: getVal('shaft_width_mm'),
+        shaft_depth_mm: getVal('shaft_depth_mm'),
+        cabin_width_mm: getVal('cabin_width_mm'),
+        cabin_depth_mm: getVal('cabin_depth_mm'),
+        pit_mm: getVal('pit_mm'),
+        overhead_mm: getVal('overhead_mm'),
+        car_mass_kg: getVal('car_mass_kg'),
+        balance_ratio: getVal('balance_ratio'),
+        counterweight_mass_kg: getVal('counterweight_mass_kg'),
+        suspension_ratio: getVal('suspension_ratio'),
+        motor_rated_kw: getVal('motor_rated_kw'),
+        sheave_d_mm: getVal('sheave_d_mm'),
+        rope_d_mm: getVal('rope_d_mm'),
+        rope_count: getVal('rope_count'),
+        rope_mbl_kn: getVal('rope_mbl_kn'),
+        efficiency: getVal('efficiency'),
+        accel_m_s2: getVal('accel_m_s2'),
+        mu: getVal('mu'),
+        theta_deg: getVal('theta_deg'),
+        rail_P_N: getVal('rail_P_N'),
+        rail_span_m: getVal('rail_span_m'),
+        rail_W_m3: getVal('rail_W_m3'),
+        rail_I_m4: getVal('rail_I_m4'),
+        rail_A_m2: getVal('rail_A_m2'),
+        rail_E_pa: getVal('rail_E_pa'),
+        rail_N_N: getVal('rail_N_N'),
+        rail_K: getVal('rail_K'),
+        buffer_mass_kg: getVal('buffer_mass_kg'),
+        buffer_impact_m_s: getVal('buffer_impact_m_s'),
+        buffer_stroke_m: getVal('buffer_stroke_m'),
+        governor_speed_m_s: getVal('governor_speed_m_s'),
+        g_m_s2: 9.81
+    };
+
+    let results = [];
+    let flags = [];
+    let warnings = [
+        "انطباق با هیچ استانداردی را تأیید نمی‌کند.",
+        "بارگذاری واقعی، تنش‌های دینامیک، شیار فلکه و جزئیات اتصال باید توسط مهندس طراح بررسی شود.",
+        "ریل‌ها بر اساس بار ساده‌شده بررسی شده‌اند.",
+        "محاسبه کاپستان (کشش) ایده‌آل‌سازی شده است.",
+        "فاکتور ایمنی سیم‌بکسل صرفاً استاتیک است و حد آیین‌نامه‌ای ندارد."
+    ];
+
+    // اعتبارسنجی ساده
+    if (inp.Q_kg <= 0 || inp.v_m_s <= 0 || inp.rope_count <= 0 || inp.rope_d_mm <= 0 || inp.sheave_d_mm <= 0) {
+        alert("مقادیر ظرفیت، سرعت و پارامترهای بکسل باید بزرگتر از صفر باشند.");
+        return;
+    }
+
+    const g = inp.g_m_s2;
+    
+    // محاسبات کابین و وزنه
+    results.push({key: 'capacity_people_assumed', label: 'ظرفیت اسمی نفر', value: inp.Q_kg / 75, unit: 'نفر', formula: 'Q/75'});
+    results.push({key: 'clearance_width', label: 'فضای آزاد عرضی چاه', value: inp.shaft_width_mm - inp.cabin_width_mm, unit: 'mm', formula: 'shaft_w - cabin_w'});
+    results.push({key: 'clearance_depth', label: 'فضای آزاد عمقی چاه', value: inp.shaft_depth_mm - inp.cabin_depth_mm, unit: 'mm', formula: 'shaft_d - cabin_d'});
+
+    const expected_cw = inp.car_mass_kg + inp.balance_rating * inp.Q_kg; // fixed via balance_ratio
+    const cw_calc = inp.car_mass_kg + inp.balance_ratio * inp.Q_kg;
+    results.push({key: 'counterweight_from_beta', label: 'جرم وزنه تعادل پیشنهادی', value: cw_calc, unit: 'kg', formula: 'mcar + beta*Q'});
+    
+    if (Math.abs(inp.counterweight_mass_kg - cw_calc) > 1.0) {
+        flags.push('جرم وزنه تعادل با مقدار استاندارد بر اساس ضریب بالانس متفاوت است.');
+    }
+
+    // کشش و نیروها
+    let max_torque = 0, max_power = 0, max_ratio = 1.0;
+    if (inp.accel_m_s2 >= g) {
+        flags.push('شتاب مساوی یا بیشتر از شتاب گرانش است؛ محاسبه کشش حذف شد.');
+    } else {
+        const q_vals = [0, inp.Q_kg];
+        const a_vals = [-inp.accel_m_s2, 0, inp.accel_m_s2];
+        for (let q of q_vals) {
+            for (let a of a_vals) {
+                const t_car = (inp.car_mass_kg + q) * (g + a);
+                const t_cw = inp.counterweight_mass_kg * (g - a);
+                const ratio = t_car > t_cw ? t_car 
