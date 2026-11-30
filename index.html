@@ -113,49 +113,43 @@ function getStr(id) { return document.getElementById(id).value; }
 let lastResults = null;
 
 function runCalculation() {
-    const inp = {
-        project_name: getStr('project_name'),
-        location: getStr('location'),
-        designer: getStr('designer'),
-        provenance: getStr('provenance'),
-        Q_kg: getVal('Q_kg'), v_m_s: getVal('v_m_s'),
-        shaft_width_mm: getVal('shaft_width_mm'), shaft_depth_mm: getVal('shaft_depth_mm'),
-        cabin_width_mm: getVal('cabin_width_mm'), cabin_depth_mm: getVal('cabin_depth_mm'),
-        pit_mm: getVal('pit_mm'), overhead_mm: getVal('overhead_mm'),
-        car_mass_kg: getVal('car_mass_kg'), balance_ratio: getVal('balance_ratio'), counterweight_mass_kg: getVal('counterweight_mass_kg'),
-        suspension_ratio: getVal('suspension_ratio'), motor_rated_kw: getVal('motor_rated_kw'),
-        sheave_d_mm: getVal('sheave_d_mm'), rope_d_mm: getVal('rope_d_mm'), rope_count: getVal('rope_count'),
-        rope_mbl_kn: getVal('rope_mbl_kn'), efficiency: getVal('efficiency'), accel_m_s2: getVal('accel_m_s2'),
-        mu: getVal('mu'), theta_deg: getVal('theta_deg'),
-        rail_P_N: getVal('rail_P_N'), rail_span_m: getVal('rail_span_m'), rail_W_m3: getVal('rail_W_m3'),
-        rail_I_m4: getVal('rail_I_m4'), rail_A_m2: getVal('rail_A_m2'), rail_E_pa: getVal('rail_E_pa'),
-        rail_N_N: getVal('rail_N_N'), rail_K: getVal('rail_K'),
-        buffer_mass_kg: getVal('buffer_mass_kg'), buffer_impact_m_s: getVal('buffer_impact_m_s'),
-        buffer_stroke_m: getVal('buffer_stroke_m'), governor_speed_m_s: getVal('governor_speed_m_s'), g_m_s2: 9.81
-    };
+    try {
+        const inp = {
+            project_name: getStr('project_name'),
+            location: getStr('location'),
+            designer: getStr('designer'),
+            provenance: getStr('provenance'),
+            Q_kg: getVal('Q_kg'), v_m_s: getVal('v_m_s'),
+            shaft_width_mm: getVal('shaft_width_mm'), shaft_depth_mm: getVal('shaft_depth_mm'),
+            cabin_width_mm: getVal('cabin_width_mm'), cabin_depth_mm: getVal('cabin_depth_mm'),
+            pit_mm: getVal('pit_mm'), overhead_mm: getVal('overhead_mm'),
+            car_mass_kg: getVal('car_mass_kg'), balance_ratio: getVal('balance_ratio'), counterweight_mass_kg: getVal('counterweight_mass_kg'),
+            suspension_ratio: getVal('suspension_ratio'), motor_rated_kw: getVal('motor_rated_kw'),
+            sheave_d_mm: getVal('sheave_d_mm'), rope_d_mm: getVal('rope_d_mm'), rope_count: getVal('rope_count'),
+            rope_mbl_kn: getVal('rope_mbl_kn'), efficiency: getVal('efficiency'), accel_m_s2: getVal('accel_m_s2'),
+            mu: getVal('mu'), theta_deg: getVal('theta_deg'),
+            rail_P_N: getVal('rail_P_N'), rail_span_m: getVal('rail_span_m'), rail_W_m3: getVal('rail_W_m3'),
+            rail_I_m4: getVal('rail_I_m4'), rail_A_m2: getVal('rail_A_m2'), rail_E_pa: getVal('rail_E_pa'),
+            rail_N_N: getVal('rail_N_N'), rail_K: getVal('rail_K'),
+            buffer_mass_kg: getVal('buffer_mass_kg'), buffer_impact_m_s: getVal('buffer_impact_m_s'),
+            buffer_stroke_m: getVal('buffer_stroke_m'), governor_speed_m_s: getVal('governor_speed_m_s'), g_m_s2: 9.81
+        };
 
-    let results = [];
-    let flags = [];
-    let warnings = [
-        "انطباق با هیچ استانداردی را تأیید نمی‌کند.",
-        "بارگذاری واقعی، تنش‌های دینامیک، شیار فلکه و جزئیات اتصال باید توسط مهندس طراح بررسی شود."
-    ];
+        let results = [];
+        let warnings = [
+            "انطباق با هیچ استانداردی را تأیید نمی‌کند.",
+            "بارگذاری واقعی و جزئیات باید توسط مهندس طراح بررسی شود."
+        ];
 
-    if (inp.Q_kg <= 0 || inp.v_m_s <= 0 || inp.rope_count <= 0) {
-        alert("مقادیر ظرفیت و سرعت باید بزرگتر از صفر باشند.");
-        return;
-    }
+        const g = inp.g_m_s2;
+        results.push({key: 'capacity_people_assumed', label: 'ظرفیت اسمی نفر', value: inp.Q_kg / 75, unit: 'نفر', formula: 'Q/75'});
+        results.push({key: 'clearance_width', label: 'فضای آزاد عرضی چاه', value: inp.shaft_width_mm - inp.cabin_width_mm, unit: 'mm', formula: 'shaft_w - cabin_w'});
+        results.push({key: 'clearance_depth', label: 'فضای آزاد عمقی چاه', value: inp.shaft_depth_mm - inp.cabin_depth_mm, unit: 'mm', formula: 'shaft_d - cabin_d'});
 
-    const g = inp.g_m_s2;
-    results.push({key: 'capacity_people_assumed', label: 'ظرفیت اسمی نفر', value: inp.Q_kg / 75, unit: 'نفر', formula: 'Q/75'});
-    results.push({key: 'clearance_width', label: 'فضای آزاد عرضی چاه', value: inp.shaft_width_mm - inp.cabin_width_mm, unit: 'mm', formula: 'shaft_w - cabin_w'});
-    results.push({key: 'clearance_depth', label: 'فضای آزاد عمقی چاه', value: inp.shaft_depth_mm - inp.cabin_depth_mm, unit: 'mm', formula: 'shaft_d - cabin_d'});
+        const cw_calc = inp.car_mass_kg + inp.balance_ratio * inp.Q_kg;
+        results.push({key: 'counterweight_from_beta', label: 'جرم وزنه تعادل پیشنهادی', value: cw_calc, unit: 'kg', formula: 'mcar + beta*Q'});
 
-    const cw_calc = inp.car_mass_kg + inp.balance_ratio * inp.Q_kg;
-    results.push({key: 'counterweight_from_beta', label: 'جرم وزنه تعادل پیشنهادی', value: cw_calc, unit: 'kg', formula: 'mcar + beta*Q'});
-
-    let max_torque = 0, max_power = 0, max_ratio = 1.0;
-    if (inp.accel_m_s2 < g) {
+        let max_torque = 0, max_power = 0, max_ratio = 1.0;
         for (let q of [0, inp.Q_kg]) {
             for (let a of [-inp.accel_m_s2, 0, inp.accel_m_s2]) {
                 const t_car = (inp.car_mass_kg + q) * (g + a);
@@ -169,41 +163,43 @@ function runCalculation() {
                 if (power > max_power) max_power = power;
             }
         }
+
+        results.push({key: 'traction_ratio_max', label: 'حداکثر نسبت کشش', value: max_ratio, unit: '-', formula: 'max(T1)/min(T1)'});
+        results.push({key: 'drive_torque_abs_max', label: 'حداکثر گشتاور محرکه', value: max_torque, unit: 'N·m', formula: '|F|*D/(2*eta)'});
+        results.push({key: 'rough_power_max', label: 'توان تقریبی بیشینه', value: max_power, unit: 'kW', formula: '|F|*v/eta/1000'});
+
+        const max_static_load = Math.max(inp.car_mass_kg + inp.Q_kg, inp.counterweight_mass_kg) * g;
+        const rope_sf = (inp.rope_count * inp.rope_mbl_kn * 1000.0) / max_static_load;
+        results.push({key: 'rope_static_factor', label: 'ضریب ایمنی استاتیک سیم‌بکسل', value: rope_sf, unit: '-', formula: 'n*MBL / max_load'});
+
+        const theta_rad = inp.theta_deg * Math.PI / 180.0;
+        results.push({key: 'capstan_ideal_ratio', label: 'نسبت کاپستان ایده‌آل', value: Math.exp(inp.mu * theta_rad), unit: '-', formula: 'exp(mu*theta)'});
+        results.push({key: 'sheave_speed', label: 'سرعت دورانی فلکه کششی', value: (60.0 * inp.v_m_s) / (Math.PI * (inp.sheave_d_mm / 1000.0)), unit: 'rpm', formula: '60*v/(pi*D)'});
+        results.push({key: 'diameter_ratio', label: 'نسبت قطر فلکه به بکسل (D/d)', value: inp.sheave_d_mm / inp.rope_d_mm, unit: '-', formula: 'D/d'});
+
+        lastResults = { inp, results, warnings };
+
+        let text = `خلاصه پروژه: ${inp.project_name}\n`;
+        text += `طراح: ${inp.designer} | موقعیت: ${inp.location}\n`;
+        text += `--------------------------------------------------\n`;
+        results.forEach(r => {
+            let valStr = typeof r.value === 'number' ? r.value.toFixed(2) : r.value;
+            text += `- ${r.label}: ${valStr} ${r.unit} (${r.formula})\n`;
+        });
+        text += `--------------------------------------------------\n`;
+        text += `هشدارها: ${warnings.join(' | ')}`;
+
+        document.getElementById('results-container').innerText = text;
+    } catch (err) {
+        console.error(err);
+        alert("خطا در محاسبات: " + err.message);
     }
-
-    results.push({key: 'traction_ratio_max', label: 'حداکثر نسبت کشش', value: max_ratio, unit: '-', formula: 'max(T1)/min(T1)'});
-    results.push({key: 'drive_torque_abs_max', label: 'حداکثر گشتاور محرکه', value: max_torque, unit: 'N·m', formula: '|F|*D/(2*eta)'});
-    results.push({key: 'rough_power_max', label: 'توان تقریبی بیشینه', value: max_power, unit: 'kW', formula: '|F|*v/eta/1000'});
-
-    const max_static_load = Math.max(inp.car_mass_kg + inp.Q_kg, inp.counterweight_mass_kg) * g;
-    const rope_sf = (inp.rope_count * inp.rope_mbl_kn * 1000.0) / max_static_load;
-    results.push({key: 'rope_static_factor', label: 'ضریب ایمنی استاتیک سیم‌بکسل', value: rope_sf, unit: '-', formula: 'n*MBL / max_load'});
-
-    const theta_rad = inp.theta_deg * Math.PI / 180.0;
-    results.push({key: 'capstan_ideal_ratio', label: 'نسبت کاپستان ایده‌آل', value: Math.exp(inp.mu * theta_rad), unit: '-', formula: 'exp(mu*theta)'});
-    results.push({key: 'sheave_speed', label: 'سرعت دورانی فلکه کششی', value: (60.0 * inp.v_m_s) / (Math.PI * (inp.sheave_d_mm / 1000.0)), unit: 'rpm', formula: '60*v/(pi*D)'});
-
-    const d_ratio = inp.sheave_d_mm / inp.rope_d_mm;
-    results.push({key: 'diameter_ratio', label: 'نسبت قطر فلکه به بکسل (D/d)', value: d_ratio, unit: '-', formula: 'D/d'});
-
-    lastResults = { inp, results, flags, warnings };
-
-    let text = `خلاصه: ${inp.project_name}\n`;
-    text += `منشأ داده: ${inp.provenance}\n`;
-    text += `--------------------------------------------------\n`;
-    results.forEach(r => {
-        let valStr = typeof r.value === 'number' ? r.value.toPrecision(8) : r.value;
-        text += `- ${r.label}: ${valStr} ${r.unit} (${r.formula})\n`;
-    });
-    text += `--------------------------------------------------\n`;
-    text += `هشدارها: ${warnings.join(' | ')}`;
-
-    document.getElementById('results-container').innerText = text;
 }
 
 function exportCSV() {
     if (!lastResults) runCalculation();
-    let csv = '\ufeffبخش,کلید,عنوان,مقدار,واحد,فرمول/توضیح\n';
+    if (!lastResults) return;
+    let csv = '\ufeffبخش,کلید,عنوان,مقدار,واحد,فرمول\n';
     lastResults.results.forEach(r => {
         csv += `محاسبات,${r.key},"${r.label}",${r.value},"${r.unit}","${r.formula}"\n`;
     });
@@ -215,6 +211,7 @@ function exportCSV() {
 
 function exportBlenderScript() {
     if (!lastResults) runCalculation();
+    if (!lastResults) return;
     const inp = lastResults.inp;
     const sw = inp.shaft_width_mm / 1000.0;
     const sd = inp.shaft_depth_mm / 1000.0;
@@ -222,8 +219,6 @@ function exportBlenderScript() {
     const cd = inp.cabin_depth_mm / 1000.0;
     const pit = inp.pit_mm / 1000.0;
     const oh = inp.overhead_mm / 1000.0;
-    const q = inp.Q_kg;
-    const cw_val = lastResults.results.find(r => r.key === 'counterweight_from_beta')?.value || inp.counterweight_mass_kg;
 
     const scriptContent = `import bpy, math
 
@@ -231,8 +226,6 @@ SW, SD = ${sw}, ${sd}
 CW, CD = ${cw}, ${cd}
 PIT = ${pit}
 OH  = ${oh}
-Q   = ${q}
-CW_MASS = ${cw_val.toFixed(1)}
 
 bpy.ops.object.select_all(action='SELECT')
 bpy.ops.object.delete()
@@ -246,10 +239,7 @@ for nm, d, p in [('shaft', (SW, SD, PIT+OH), (0, 0, (OH-PIT)/2)),
     ob = bpy.context.object; ob.name = nm; ob.scale = d
     if nm == 'rail': ob.scale[1] *= 0.1
 
-bpy.ops.mesh.primitive_cube_add(size=1, location=(0, -SD/2-0.35, 1.2))
-cwt = bpy.context.object; cwt.name = 'counterweight'; cwt.scale = (CW, CD, 1.6)
-
-print('مدل سه‌بعدی آسانسور ساخته شد.')
+print('مدل سه‌بعدی آسانسور در بلندر ساخته شد.')
 `;
 
     const blob = new Blob([scriptContent], { type: 'text/plain;charset=utf-8;' });
@@ -258,13 +248,17 @@ print('مدل سه‌بعدی آسانسور ساخته شد.')
     URL.revokeObjectURL(url);
 }
 
-// اتصال صریح دکمه‌ها به توابع پس از بارگذاری کامل صفحه
-window.addEventListener('DOMContentLoaded', () => {
-    document.getElementById('calcBtn').addEventListener('click', runCalculation);
-    document.getElementById('csvBtn').addEventListener('click', exportCSV);
-    document.getElementById('blenderBtn').addEventListener('click', exportBlenderScript);
-    
-    // اجرای اولیه محاسبات برای نمایش نتایج پیش‌فرض
+// اتصال مطمئن دکمه‌ها پس از بارگذاری DOM
+document.addEventListener('DOMContentLoaded', () => {
+    const calcBtn = document.getElementById('calcBtn');
+    const csvBtn = document.getElementById('csvBtn');
+    const blenderBtn = document.getElementById('blenderBtn');
+
+    if (calcBtn) calcBtn.addEventListener('click', runCalculation);
+    if (csvBtn) csvBtn.addEventListener('click', exportCSV);
+    if (blenderBtn) blenderBtn.addEventListener('click', exportBlenderScript);
+
+    // اجرای اولیه برای نمایش مقادیر پیش‌فرض
     runCalculation();
 });
 </script>
